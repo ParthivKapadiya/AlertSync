@@ -143,6 +143,26 @@ public class ForgotPasswordViewModel
     public string? Email { get; set; }
 }
 
+public class ResetPasswordViewModel
+{
+    [Required, EmailAddress, StringLength(256)]
+    public string? Email { get; set; }
+
+    [Required]
+    public string? Token { get; set; }
+
+    [Required, DataType(DataType.Password)]
+    [StringLength(100, MinimumLength = 8)]
+    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d).+$", ErrorMessage = "Use at least 8 characters, including a letter and a number.")]
+    [Display(Name = "New password")]
+    public string? Password { get; set; }
+
+    [Required, DataType(DataType.Password)]
+    [Compare(nameof(Password))]
+    [Display(Name = "Confirm new password")]
+    public string? ConfirmPassword { get; set; }
+}
+
 public class ProfileFormViewModel
 {
     [Required, StringLength(120)]

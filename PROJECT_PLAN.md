@@ -1,6 +1,6 @@
 # AlertSync project plan
 
-TCIE-2 is the current stop. The final submission continues from this layout and this schema.
+The final submission uses the TCIE-2 layout and schema, with real accounts and saved rows.
 
 ## Done for TCIE-2
 
@@ -10,7 +10,7 @@ TCIE-2 is the current stop. The final submission continues from this layout and 
 - Normalized tables, keys, delete rules, and a CRUD plan
 - Sample data only on the screens, so the layout can be reviewed without pretending rows were saved
 
-## Left for the final submission
+## Final submission
 
 1. ASP.NET Core Identity: register, login, forgot password, change password
 2. Save reminders, categories, family members, and settings for the signed-in user
@@ -20,4 +20,4 @@ TCIE-2 is the current stop. The final submission continues from this layout and 
 6. Private document upload, download, and delete
 7. Tests for ownership, overdue calculation, upload rules, and duplicate alerts
 
-The screen layout from TCIE-2 stays. Later work fills the same forms and lists from the database.
+The screen layout from TCIE-2 stays. The same forms and lists now read and write SQLite.

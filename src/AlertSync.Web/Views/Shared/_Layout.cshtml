@@ -25,16 +25,16 @@
                 <div class="topbar-actions">
                     <a class="icon-btn" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
                         <i class="bi bi-bell"></i>
-                        @if (LayoutSampleCatalog.UnreadCount > 0)
+                        @if (ViewData["Unread"] is int unread && unread > 0)
                         {
-                            <span class="count">@LayoutSampleCatalog.UnreadCount</span>
+                            <span class="count">@unread</span>
                         }
                     </a>
                     <a class="user-chip" asp-controller="Profile" asp-action="Index">
-                        <span class="avatar">PK</span>
+                        <span class="avatar">@(ViewData["Initials"] as string ?? "AS")</span>
                         <span>
-                            <span>@LayoutSampleCatalog.DisplayName</span>
-                            <small>Layout preview</small>
+                            <span>@(ViewData["ShellName"] as string ?? "AlertSync")</span>
+                            <small>Signed in</small>
                         </span>
                     </a>
                 </div>
@@ -67,6 +67,11 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+        <script src="~/js/notifications.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

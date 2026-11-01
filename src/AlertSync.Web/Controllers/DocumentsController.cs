@@ -1,4 +1,4 @@
-using AlertSync.Web.Layout;
+using AlertSync.Web.Services;
 using AlertSync.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,11 +6,18 @@ namespace AlertSync.Web.Controllers;
 
 public class DocumentsController : Controller
 {
-    private static readonly string[] AllowedExtensions = [".pdf", ".jpg", ".jpeg", ".png"];
+    private readonly ScreenReader _reader;
+    private readonly UserRecords _records;
 
-    public IActionResult Index(string? q, string? type, string? member)
+    public DocumentsController(ScreenReader reader, UserRecords records)
     {
-        var items = LayoutSampleCatalog.Documents().AsEnumerable();
+        _reader = reader;
+        _records = records;
+    }
+
+    public async Task<IActionResult> Index(string? q, string? type, string? member)
+    {
+        var items = (await _reader.DocumentsAsync()).AsEnumerable();
         if (!string.IsNullOrWhiteSpace(q))
         {
             items = items.Where(item => item.Name.Contains(q.Trim(), StringComparison.OrdinalIgnoreCase));
@@ -44,23 +51,14 @@ public class DocumentsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(6 * 1024 * 1024)]
-    public IActionResult Create(DocumentFormViewModel model)
+    public async Task<IActionResult> Create(DocumentFormViewModel model)
     {
-        if (model.File is null || model.File.Length == 0)
+        if (model.File is not null)
         {
-            ModelState.AddModelError(nameof(model.File), "Choose a PDF, JPG, or PNG file.");
-        }
-        else
-        {
-            var extension = Path.GetExtension(model.File.FileName).ToLowerInvariant();
-            if (!AllowedExtensions.Contains(extension))
+            var uploadError = UploadRules.Validate(model.File.FileName, model.File.Length);
+            if (uploadError is not null)
             {
-                ModelState.AddModelError(nameof(model.File), "Only PDF, JPG, JPEG, and PNG files are allowed.");
-            }
-
-            if (model.File.Length > 5 * 1024 * 1024)
-            {
-                ModelState.AddModelError(nameof(model.File), "The file must be 5 MB or smaller.");
+                ModelState.AddModelError(nameof(model.File), uploadError);
             }
         }
 
@@ -69,27 +67,44 @@ public class DocumentsController : Controller
             return View(model);
         }
 
-        // The uploaded bytes are discarded. Private storage is part of the final submission.
-        TempData["LayoutNotice"] = LayoutNotices.ValidForm;
+        var error = await _records.SaveDocumentAsync(model);
+        if (error is not null)
+        {
+            ModelState.AddModelError(nameof(model.File), error);
+            return View(model);
+        }
+
+        TempData["LayoutNotice"] = "Document saved.";
         return RedirectToAction(nameof(Index));
     }
 
-    public IActionResult Details(int id)
+    public async Task<IActionResult> Details(int id)
     {
-        var document = LayoutSampleCatalog.FindDocument(id);
+        var document = await _reader.DocumentAsync(id);
         return document is null ? View("NotFound") : View(document);
+    }
+
+    public async Task<IActionResult> Download(int id)
+    {
+        var (document, stream) = await _records.OpenDocumentAsync(id);
+        if (document is null || stream is null)
+        {
+            return NotFound();
+        }
+
+        return File(stream, document.ContentType, document.OriginalFileName);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        if (LayoutSampleCatalog.FindDocument(id) is null)
+        if (!await _records.DeleteDocumentAsync(id))
         {
             return View("NotFound");
         }
 
-        TempData["LayoutNotice"] = LayoutNotices.Confirmed;
+        TempData["LayoutNotice"] = "Document deleted.";
         return RedirectToAction(nameof(Index));
     }
 }

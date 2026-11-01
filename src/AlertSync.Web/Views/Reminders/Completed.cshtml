@@ -18,7 +18,7 @@
     </div>
     <div>
         <label class="form-label" for="category">Category</label>
-        <select class="form-select" id="category" name="category" asp-items="@(new SelectList(LayoutSampleCatalog.CategoryNames, ViewBag.Category as string))">
+        <select class="form-select" id="category" name="category" asp-items="@(new SelectList((IEnumerable<string>?)ViewBag.CategoryNames ?? LayoutSampleCatalog.CategoryNames, ViewBag.Category as string))">
             <option value="">All</option>
         </select>
     </div>

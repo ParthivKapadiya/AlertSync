@@ -6,7 +6,7 @@
 <div class="page-head">
     <div>
         <h1>Upload document</h1>
-        <p>PDF, JPG, JPEG, and PNG only, up to 5 MB. The file is checked and then discarded in this submission.</p>
+        <p>PDF, JPG, JPEG, and PNG only, up to 5 MB. The file is stored privately for this account.</p>
     </div>
     <a class="btn btn-outline-primary" asp-action="Index">Cancel</a>
 </div>
@@ -34,7 +34,7 @@
         <label class="form-label" asp-for="FamilyMember"></label>
         <select class="form-select" asp-for="FamilyMember">
             <option value="">Personal document</option>
-            @foreach (var member in LayoutSampleCatalog.Family())
+            @foreach (var member in (IEnumerable<FamilySample>?)ViewBag.FamilyMembers ?? Array.Empty<FamilySample>())
             {
                 <option value="@member.Name">@member.Name (@member.Relationship)</option>
             }

@@ -1,4 +1,4 @@
-using AlertSync.Web.Layout;
+using AlertSync.Web.Services;
 using AlertSync.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,9 +6,18 @@ namespace AlertSync.Web.Controllers;
 
 public class FamilyController : Controller
 {
-    public IActionResult Index(string? q)
+    private readonly ScreenReader _reader;
+    private readonly UserRecords _records;
+
+    public FamilyController(ScreenReader reader, UserRecords records)
     {
-        var items = LayoutSampleCatalog.Family().AsEnumerable();
+        _reader = reader;
+        _records = records;
+    }
+
+    public async Task<IActionResult> Index(string? q)
+    {
+        var items = (await _reader.FamilyAsync()).AsEnumerable();
         if (!string.IsNullOrWhiteSpace(q))
         {
             items = items.Where(item =>
@@ -27,20 +36,27 @@ public class FamilyController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(FamilyFormViewModel model)
+    public async Task<IActionResult> Create(FamilyFormViewModel model)
     {
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        TempData["LayoutNotice"] = LayoutNotices.ValidForm;
+        var error = await _records.SaveFamilyAsync(model);
+        if (error is not null)
+        {
+            ModelState.AddModelError(string.Empty, error);
+            return View(model);
+        }
+
+        TempData["LayoutNotice"] = "Family member saved.";
         return RedirectToAction(nameof(Index));
     }
 
-    public IActionResult Edit(int id)
+    public async Task<IActionResult> Edit(int id)
     {
-        var member = LayoutSampleCatalog.FindFamily(id);
+        var member = await _reader.FamilyMemberAsync(id);
         if (member is null)
         {
             return View("NotFound");
@@ -58,37 +74,41 @@ public class FamilyController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit(int id, FamilyFormViewModel model)
+    public async Task<IActionResult> Edit(int id, FamilyFormViewModel model)
     {
-        if (LayoutSampleCatalog.FindFamily(id) is null)
+        model.Id = id;
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var error = await _records.SaveFamilyAsync(model);
+        if (error == "That family member was not found.")
         {
             return View("NotFound");
         }
 
-        if (!ModelState.IsValid)
+        if (error is not null)
         {
-            model.Id = id;
+            ModelState.AddModelError(string.Empty, error);
             return View(model);
         }
 
-        TempData["LayoutNotice"] = LayoutNotices.ValidForm;
+        TempData["LayoutNotice"] = "Family member updated.";
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        var member = LayoutSampleCatalog.FindFamily(id);
-        if (member is null)
+        var (found, error) = await _records.DeleteFamilyAsync(id);
+        if (!found)
         {
             return View("NotFound");
         }
 
-        var hasDocuments = LayoutSampleCatalog.Documents().Any(document => document.FamilyMember == member.Name);
-        TempData["LayoutNotice"] = hasDocuments
-            ? "TCIE-2: this member still has sample documents, so the plan blocks deletion. The database was not changed."
-            : LayoutNotices.Confirmed;
+        TempData["LayoutNotice"] = error ?? "Family member deleted.";
         return RedirectToAction(nameof(Index));
     }
 }

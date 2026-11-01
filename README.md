@@ -6,66 +6,49 @@ Course: CE545 — Enterprise Computing Through .NET Frameworks
 University: RK University  
 Team: Parthiv Kapadiya, Krish Raiyani, Nandish Dholariya
 
-This folder is the **TCIE-2** submission: connected screens, plus a normalized SQLite schema and a CRUD plan. Saving records, sign-in, and notifications are the final submission.
+AlertSync is an ASP.NET Core MVC app. Each person registers, signs in, and works only with their own reminders, notifications, family members, and documents.
 
-## What you can show
+## What it does
 
-- Purple and white dashboard layout with a sidebar that links every screen.
-- Login, register, and forgot-password layouts. Forms validate. They do not create accounts yet.
-- Reminder list with search, filters, and sort. Details, edit, upcoming, and completed screens.
-- Calendar month, week, and day views. An event opens that reminder.
-- Categories, notifications, document locker, family members, profile, settings, and help.
-- Database design page at `/Help/Database`. The tables are read from the Entity Framework model.
-- On startup the app creates `src/AlertSync.Web/App_Data/alertsync.db` from the migration.
-
-The lists on screen are sample layout data. A valid form shows a notice that the database was not changed.
+- Register, sign in, sign out, change password, and reset a password on this device
+- Create, edit, complete, and delete reminders. Pending and Overdue are calculated, not stored
+- Calendar events for the signed-in user's reminders
+- Categories and notification settings saved in SQLite
+- A background service that creates one notification per reminder alert, plus SignalR for an open browser
+- Private document upload, download, and delete. Files stay in `App_Data/files`, outside `wwwroot`
+- Tests for ownership, overdue calculation, upload rules, and duplicate alerts
 
 ## Prerequisites
 
-- .NET SDK 9 (this machine uses 9.0.315)
-- macOS Terminal or any terminal that can run `dotnet`
+- .NET SDK 9
 
-## Run
+## Run locally
 
 ```bash
 cd AlertSync
-dotnet tool restore
+dotnet test
 dotnet run --project src/AlertSync.Web --launch-profile http
 ```
 
-Open http://localhost:5182
+Open http://localhost:5182 and create an account. The SQLite file is created at `src/AlertSync.Web/App_Data/alertsync.db`. It is not committed.
 
-Useful pages:
+## Deploy
 
-- Dashboard: http://localhost:5182
-- Login layout: http://localhost:5182/Account/Login
-- Database design: http://localhost:5182/Help/Database
-
-`dotnet tool restore` installs the local `dotnet-ef` tool used to add migrations. The app itself does not need that tool to run. The migration is already in the project.
-
-## Database
-
-Connection string in `src/AlertSync.Web/appsettings.json`:
-
-```text
-Data Source=App_Data/alertsync.db
-```
-
-The app turns that into a full path inside the project and applies migrations on startup. The database file is not committed.
-
-To recreate the migration later:
+Publish a folder:
 
 ```bash
 cd AlertSync
-dotnet tool restore
-dotnet dotnet-ef migrations add MigrationName --project src/AlertSync.Web --output-dir Data/Migrations
+dotnet publish src/AlertSync.Web -c Release -o ./publish
+ASPNETCORE_ENVIRONMENT=Production ASPNETCORE_URLS=http://0.0.0.0:8080 dotnet ./publish/AlertSync.Web.dll
 ```
 
-## What is not in TCIE-2
+Or build the container from this folder:
 
-- Identity sign-in and ownership checks
-- Insert, update, and delete against SQLite
-- Private document files and download
-- Background notifications and SignalR
+```bash
+docker build -t alertsync .
+docker run --rm -p 8080:8080 -v alertsync-data:/app/App_Data alertsync
+```
 
-Those belong to the final practical submission. The CRUD plan for them is on the database design page and in `docs/TCIE-2.md`.
+The app listens on port 8080 inside the container. `GET /health` returns `{ "status": "ok" }`. Keep the `App_Data` volume so the database, uploaded files, and data-protection keys survive a restart.
+
+Set `ConnectionStrings__DefaultConnection` if the database should live somewhere other than `App_Data/alertsync.db`.

@@ -1,20 +1,25 @@
-using AlertSync.Web.Layout;
+using AlertSync.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlertSync.Web.Controllers;
 
 public class CalendarController : Controller
 {
+    private readonly ScreenReader _reader;
+
+    public CalendarController(ScreenReader reader)
+    {
+        _reader = reader;
+    }
+
     public IActionResult Index()
     {
         return View();
     }
 
-    public IActionResult Events()
+    public async Task<IActionResult> Events()
     {
-        // Sample events for the layout. The final endpoint will require a signed-in user
-        // and return only that user's reminders.
-        var events = LayoutSampleCatalog.Reminders().Select(reminder => new
+        var events = (await _reader.RemindersAsync()).Select(reminder => new
         {
             id = reminder.Id,
             title = reminder.Title,

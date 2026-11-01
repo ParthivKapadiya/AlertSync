@@ -6,7 +6,7 @@
 <div class="page-head">
     <div>
         <h1>My Tasks</h1>
-        <p>Search and filter the sample reminders. Each title opens its details screen.</p>
+        <p>Search and filter your reminders. Each title opens its details.</p>
     </div>
     <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Add reminder</a>
 </div>
@@ -18,7 +18,7 @@
     </div>
     <div>
         <label class="form-label" for="category">Category</label>
-        <select class="form-select" id="category" name="category" asp-items="@(new SelectList(LayoutSampleCatalog.CategoryNames, Model.Category))">
+        <select class="form-select" id="category" name="category" asp-items="@(new SelectList((IEnumerable<string>?)ViewBag.CategoryNames ?? LayoutSampleCatalog.CategoryNames, Model.Category))">
             <option value="">All</option>
         </select>
     </div>

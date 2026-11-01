@@ -9,7 +9,7 @@
         <p>@Model.Description</p>
     </div>
     <div class="page-actions">
-        <button class="btn btn-primary" type="button" disabled>Download</button>
+        <a class="btn btn-primary" asp-action="Download" asp-route-id="@Model.Id">Download</a>
         <button class="btn btn-outline-danger" type="button" data-confirm="Delete this document?" data-action="@Url.Action("Delete", new { id = Model.Id })">Delete</button>
     </div>
 </div>
@@ -18,9 +18,9 @@
     <dl class="detail-grid">
         <dt>Type</dt><dd>@Model.Type</dd>
         <dt>Belongs to</dt><dd>@(Model.FamilyMember ?? "Personal")</dd>
-        <dt>Sample file</dt><dd>@Model.FileLabel</dd>
+        <dt>File</dt><dd>@Model.FileLabel</dd>
         <dt>Size</dt><dd>@Model.SizeLabel</dd>
         <dt>Uploaded</dt><dd>@Model.UploadedAt.ToString("dd MMM yyyy")</dd>
     </dl>
-    <p class="hint">Download stays disabled because no private file is stored for this sample card. The final submission will serve the file only to the owner.</p>
+    <p class="hint">Download is available only while you are signed in as the owner.</p>
 </section>

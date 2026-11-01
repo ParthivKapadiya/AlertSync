@@ -5,9 +5,11 @@
 }
 
 <h2>Sign in</h2>
-<p class="muted">Use your email and password. This screen validates the form. It does not sign anyone in yet.</p>
+<p class="muted">Use the email and password from your AlertSync account.</p>
 <form method="post">
     @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+    <div asp-validation-summary="ModelOnly" class="field-error"></div>
     <div class="mb-3">
         <label class="form-label" asp-for="Email"></label>
         <input class="form-control" asp-for="Email" />
@@ -26,5 +28,5 @@
 </form>
 <p class="mt-3 mb-1"><a asp-action="ForgotPassword">Forgot password</a></p>
 <p class="mb-1"><a asp-action="Register">Create an account</a></p>
-<p class="mb-0"><a asp-controller="Dashboard" asp-action="Index">Open the dashboard layout</a></p>
+<p class="mb-0">New here? Create an account, then your reminders and documents stay on this login.</p>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

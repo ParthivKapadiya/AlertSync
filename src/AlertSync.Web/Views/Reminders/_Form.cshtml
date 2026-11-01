@@ -25,7 +25,7 @@
     <label class="form-label" asp-for="Category"></label>
     <select class="form-select" asp-for="Category">
         <option value="">Select a category</option>
-        @foreach (var category in LayoutSampleCatalog.CategoryNames)
+        @foreach (var category in (IEnumerable<string>?)ViewBag.CategoryNames ?? LayoutSampleCatalog.CategoryNames)
         {
             <option value="@category">@category</option>
         }

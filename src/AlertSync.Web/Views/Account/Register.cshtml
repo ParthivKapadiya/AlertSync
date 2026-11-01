@@ -8,6 +8,7 @@
 <p class="muted">Full name, email, and a password of at least 8 characters with a letter and a number.</p>
 <form method="post">
     @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="field-error"></div>
     <div class="mb-3">
         <label class="form-label" asp-for="FullName"></label>
         <input class="form-control" asp-for="FullName" />

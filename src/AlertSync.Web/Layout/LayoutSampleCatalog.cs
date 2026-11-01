@@ -24,7 +24,9 @@ public sealed class ReminderSample
 
     public DateTime? CompletedAt { get; init; }
 
-    public string Status => IsCompleted ? "Completed" : DueAt < DateTime.Now ? "Overdue" : "Pending";
+    public string? StatusOverride { get; init; }
+
+    public string Status => StatusOverride ?? (IsCompleted ? "Completed" : DueAt < DateTime.Now ? "Overdue" : "Pending");
 }
 
 public sealed class DocumentSample
@@ -59,6 +61,8 @@ public sealed class FamilySample
     public DateOnly? DateOfBirth { get; init; }
 
     public string Notes { get; init; } = string.Empty;
+
+    public int DocumentCount { get; init; }
 }
 
 public sealed class NotificationSample
@@ -86,8 +90,7 @@ public sealed class CategorySample
 }
 
 /// <summary>
-/// Sample rows for the TCIE-2 screens. They are rebuilt on each request and are not stored in SQLite.
-/// Counts on the dashboard are calculated from this same list.
+/// Shared choice lists for forms. Saved rows come from SQLite for the signed-in user.
 /// </summary>
 public static class LayoutSampleCatalog
 {
@@ -339,7 +342,18 @@ public static class LayoutSampleCatalog
     public static IReadOnlyList<CategorySample> Categories()
     {
         var reminders = Reminders();
-        var described = new Dictionary<string, string>
+        return CategoryNames
+            .Select(name => new CategorySample
+            {
+                Name = name,
+                Description = CategoryDescriptions[name],
+                ReminderCount = reminders.Count(reminder => reminder.Category == name)
+            })
+            .ToList();
+    }
+
+    public static IReadOnlyDictionary<string, string> CategoryDescriptions { get; } =
+        new Dictionary<string, string>
         {
             ["College"] = "Classes, labs, and campus dates.",
             ["Assignment"] = "Subject submissions and tutorials.",
@@ -355,16 +369,6 @@ public static class LayoutSampleCatalog
             ["Documents"] = "Dates tied to a stored document.",
             ["Other"] = "Anything that does not fit the groups above."
         };
-
-        return CategoryNames
-            .Select(name => new CategorySample
-            {
-                Name = name,
-                Description = described[name],
-                ReminderCount = reminders.Count(reminder => reminder.Category == name)
-            })
-            .ToList();
-    }
 
     public static IEnumerable<ReminderSample> ApplyReminderFilters(
         IEnumerable<ReminderSample> source,

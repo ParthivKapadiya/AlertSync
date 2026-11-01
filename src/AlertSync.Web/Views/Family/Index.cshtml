@@ -6,7 +6,7 @@
 <div class="page-head">
     <div>
         <h1>Family members</h1>
-        <p>These people are document folders, not login accounts. Names are fictional.</p>
+        <p>Family members are document folders for this account. They do not get their own login.</p>
     </div>
     <a class="btn btn-primary" asp-action="Create">Add family member</a>
 </div>
@@ -30,13 +30,12 @@ else
     <div class="member-grid">
         @foreach (var member in Model)
         {
-            var docs = LayoutSampleCatalog.Documents().Where(document => document.FamilyMember == member.Name).ToList();
             <article class="panel member-card">
                 <partial name="_Badge" model="@member.Relationship" />
                 <h3>@member.Name</h3>
                 <p class="muted">@(member.DateOfBirth?.ToString("dd MMM yyyy") ?? "Date of birth not set")</p>
                 <p>@member.Notes</p>
-                <p><strong>@docs.Count</strong> linked document@(docs.Count == 1 ? "" : "s")</p>
+                <p><strong>@member.DocumentCount</strong> linked document@(member.DocumentCount == 1 ? "" : "s")</p>
                 <div class="page-actions">
                     <a class="btn btn-outline-primary" asp-controller="Documents" asp-action="Index" asp-route-member="@member.Name">View documents</a>
                     <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@member.Id">Edit</a>

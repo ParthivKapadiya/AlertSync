@@ -1,36 +1,56 @@
-using AlertSync.Web.Layout;
+using AlertSync.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AlertSync.Web.Controllers;
 
 public class NotificationsController : Controller
 {
-    public IActionResult Index()
+    private readonly ScreenReader _reader;
+    private readonly UserRecords _records;
+
+    public NotificationsController(ScreenReader reader, UserRecords records)
     {
-        return View(LayoutSampleCatalog.Notifications());
+        _reader = reader;
+        _records = records;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        return View(await _reader.NotificationsAsync());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult MarkRead(int id)
+    public async Task<IActionResult> MarkRead(int id)
     {
-        TempData["LayoutNotice"] = LayoutNotices.Confirmed;
+        if (!await _records.MarkNotificationReadAsync(id))
+        {
+            return View("NotFound");
+        }
+
+        TempData["LayoutNotice"] = "Notification marked as read.";
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult MarkAllRead()
+    public async Task<IActionResult> MarkAllRead()
     {
-        TempData["LayoutNotice"] = LayoutNotices.Confirmed;
+        await _records.MarkAllNotificationsReadAsync();
+        TempData["LayoutNotice"] = "All notifications marked as read.";
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        TempData["LayoutNotice"] = LayoutNotices.Confirmed;
+        if (!await _records.DeleteNotificationAsync(id))
+        {
+            return View("NotFound");
+        }
+
+        TempData["LayoutNotice"] = "Notification deleted.";
         return RedirectToAction(nameof(Index));
     }
 }
