@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -16,14 +16,20 @@
         <partial name="_Sidebar" />
         <div class="app-main">
             <header class="topbar">
-                <div style="display:flex; align-items:center; gap:10px;">
+                <div class="topbar-left">
                     <button class="icon-btn menu-btn" type="button" data-sidebar-toggle aria-label="Open menu">
                         <i class="bi bi-list"></i>
                     </button>
                     <div class="topbar-title">@ViewData["Title"]</div>
                 </div>
+                <div class="topbar-search-wrap">
+                    <form asp-controller="Reminders" asp-action="Index" method="get" class="topbar-search-form">
+                        <i class="bi bi-search search-icon"></i>
+                        <input type="text" name="q" class="topbar-search-input" placeholder="Search tasks, docs..." value="@ViewContext.HttpContext.Request.Query["q"]" />
+                    </form>
+                </div>
                 <div class="topbar-actions">
-                    <a class="icon-btn" asp-controller="Notifications" asp-action="Index" aria-label="Notifications">
+                    <a class="icon-btn" asp-controller="Notifications" asp-action="Index" aria-label="Notifications" title="Notifications">
                         <i class="bi bi-bell"></i>
                         @if (ViewData["Unread"] is int unread && unread > 0)
                         {
@@ -32,10 +38,10 @@
                     </a>
                     <a class="user-chip" asp-controller="Profile" asp-action="Index">
                         <span class="avatar">@(ViewData["Initials"] as string ?? "AS")</span>
-                        <span>
-                            <span>@(ViewData["ShellName"] as string ?? "AlertSync")</span>
-                            <small>Signed in</small>
-                        </span>
+                        <div class="user-info">
+                            <span class="user-name">@(ViewData["ShellName"] as string ?? "Parthiv Kapadiya")</span>
+                            <small class="user-role">Product Manager</small>
+                        </div>
                     </a>
                 </div>
             </header>

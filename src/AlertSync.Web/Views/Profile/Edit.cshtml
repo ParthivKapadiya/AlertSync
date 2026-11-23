@@ -3,26 +3,28 @@
     ViewData["Title"] = "Edit Profile";
 }
 
-<div class="page-head">
+<div class="page-head mb-4">
     <div>
-        <h1>Edit profile</h1>
-        <p>Update the name and phone number shown on the profile screen.</p>
+        <h1 class="welcome-heading">Edit Profile</h1>
+        <p class="welcome-sub">Update the name and phone number on your AlertSync account.</p>
     </div>
     <a class="btn btn-outline-primary" asp-action="Index">Cancel</a>
 </div>
-<form class="panel" method="post" style="max-width:640px;">
+<form class="panel" method="post" style="max-width:640px; border-radius: 16px;">
     @Html.AntiForgeryToken()
     <div class="mb-3">
-        <label class="form-label" asp-for="FullName"></label>
+        <label class="form-label" asp-for="FullName">Full Name</label>
         <input class="form-control" asp-for="FullName" />
         <span class="field-error" asp-validation-for="FullName"></span>
     </div>
-    <div class="mb-3">
-        <label class="form-label" asp-for="PhoneNumber"></label>
-        <input class="form-control" asp-for="PhoneNumber" />
+    <div class="mb-4">
+        <label class="form-label" asp-for="PhoneNumber">Phone Number</label>
+        <input class="form-control" asp-for="PhoneNumber" placeholder="+91 98765 43210" />
         <span class="field-error" asp-validation-for="PhoneNumber"></span>
     </div>
-    <p class="hint">Email stays on the account and is changed through a separate verified flow in the final submission.</p>
-    <button class="btn btn-primary" type="submit">Save profile</button>
+    <div class="d-flex justify-content-end gap-3 pt-3 border-top">
+        <a class="btn btn-outline-primary" asp-action="Index">Cancel</a>
+        <button class="btn btn-primary" type="submit">Save Changes</button>
+    </div>
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

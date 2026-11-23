@@ -3,16 +3,19 @@
     ViewData["Title"] = "Edit Family Member";
 }
 
-<div class="page-head">
+<div class="page-head mb-4">
     <div>
-        <h1>Edit family member</h1>
-        <p>Update this family member. A member who still has documents cannot be deleted.</p>
+        <h1 class="welcome-heading">Edit Family Member</h1>
+        <p class="welcome-sub">Update profile details and document grouping relationship.</p>
     </div>
     <a class="btn btn-outline-primary" asp-action="Index">Cancel</a>
 </div>
-<form class="panel" method="post" style="max-width:640px;">
+<form class="panel form-grid" method="post" style="max-width:680px; border-radius: 16px;">
     @Html.AntiForgeryToken()
     <partial name="_Form" />
-    <button class="btn btn-primary" type="submit">Save changes</button>
+    <div class="span-2 d-flex justify-content-end gap-3 pt-3 border-top">
+        <a class="btn btn-outline-primary" asp-action="Index">Cancel</a>
+        <button class="btn btn-primary" type="submit">Update Member</button>
+    </div>
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

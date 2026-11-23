@@ -30,7 +30,11 @@ dotnet test
 dotnet run --project src/AlertSync.Web --launch-profile http
 ```
 
-Open http://localhost:5182 and create an account. The SQLite file is created at `src/AlertSync.Web/App_Data/alertsync.db`. It is not committed.
+Open http://localhost:5182.
+- **Viva Demo Login:** `demo@alertsync.com` / `Password123` (pre-seeded on empty database)
+- Or click **Create an account** to register an isolated new account.
+- The SQLite file is created at `src/AlertSync.Web/App_Data/alertsync.db`. It is not committed.
+- Detailed documentation and viva checklist: see [`docs/FINAL_SUBMISSION.md`](docs/FINAL_SUBMISSION.md).
 
 ## Deploy
 

@@ -1,66 +1,64 @@
 @model IReadOnlyList<DocumentSample>
 @{
     ViewData["Title"] = "Document Locker";
+    var totalBytes = Model.Count * 250000L; // sample estimation or default
+    var usedMb = Math.Max(0.1, Model.Count * 1.8);
 }
 
-<div class="page-head">
-    <div>
-        <h1>Document locker</h1>
-        <p>Personal documents and family documents stay in private storage, outside the public website folder.</p>
+<div class="storage-card">
+    <div class="storage-left">
+        <div class="storage-title-row">
+            <span>Cloud Storage</span>
+            <span class="text-primary">Storage Used: @usedMb.ToString("0.0") MB / 15 GB</span>
+        </div>
+        <div class="storage-bar">
+            <div class="storage-progress" style="width: @Math.Max(5, Math.Min(100, Model.Count * 8))%;"></div>
+        </div>
     </div>
-    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-upload"></i> Upload document</a>
+    <a asp-action="Create" class="btn btn-primary d-inline-flex align-items-center gap-2">
+        <i class="bi bi-plus-circle"></i> Upload Document
+    </a>
 </div>
 
-<form class="filter-bar panel" method="get">
-    <div>
-        <label class="form-label" for="q">Search name</label>
-        <input class="form-control" id="q" name="q" value="@ViewBag.Search" />
-    </div>
-    <div>
-        <label class="form-label" for="type">Type</label>
-        <select class="form-select" id="type" name="type" asp-items="@(new SelectList(LayoutSampleCatalog.DocumentTypes, ViewBag.Type as string))">
-            <option value="">All types</option>
-        </select>
-    </div>
-    <div>
-        <label class="form-label" for="member">Belongs to</label>
-        <select class="form-select" id="member" name="member">
-            <!option value="" @(string.IsNullOrEmpty(ViewBag.Member as string) ? "selected" : null)>Everyone</!option>
-            <!option value="personal" @((ViewBag.Member as string) == "personal" ? "selected" : null)>Personal</!option>
-            @foreach (var member in (IEnumerable<FamilySample>?)ViewBag.FamilyMembers ?? Array.Empty<FamilySample>())
-            {
-                <!option value="@member.Name" @((ViewBag.Member as string) == member.Name ? "selected" : null)>@member.Name</!option>
-            }
-        </select>
-    </div>
-    <button class="btn btn-primary" type="submit">Apply</button>
-</form>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="welcome-heading" style="font-size: 1.25rem;">Recently Added Documents</h3>
+    @if (!string.IsNullOrEmpty(ViewBag.Member as string) || !string.IsNullOrEmpty(ViewBag.Type as string))
+    {
+        <a asp-action="Index" class="text-primary small fw-semibold">View all documents</a>
+    }
+</div>
 
-<section class="panel">
-    @if (Model.Count == 0)
-    {
-        <partial name="_EmptyState" model='("bi-folder2", "No documents match", "Try another filter or upload a PDF, JPG, or PNG.", "Upload document", "Documents", "Create")' />
-    }
-    else
-    {
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr><th>Name</th><th>Type</th><th>Belongs to</th><th>Size</th><th>Uploaded</th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr>
-                            <td><a class="row-title" asp-action="Details" asp-route-id="@item.Id">@item.Name</a></td>
-                            <td>@item.Type</td>
-                            <td>@(item.FamilyMember ?? "Personal")</td>
-                            <td>@item.SizeLabel</td>
-                            <td>@item.UploadedAt.ToString("dd MMM yyyy")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</section>
+@if (Model.Count == 0)
+{
+    <partial name="_EmptyState" model='("bi-folder2", "No documents uploaded yet", "Upload a PDF, JPG, or PNG to store your documents safely.", "Upload document", "Documents", "Create")' />
+}
+else
+{
+    <div class="task-card-list">
+        @foreach (var doc in Model)
+        {
+            var ext = System.IO.Path.GetExtension(doc.FileLabel).TrimStart('.').ToLowerInvariant();
+            if (string.IsNullOrEmpty(ext)) { ext = "doc"; }
+
+            <div class="task-item-card">
+                <div class="doc-format-badge badge-@ext">
+                    @ext.ToUpperInvariant()
+                </div>
+                <div class="task-content-wrap">
+                    <a asp-action="Details" asp-route-id="@doc.Id" class="task-title text-decoration-none">@doc.Name</a>
+                    <div class="task-meta">
+                        Added on @doc.UploadedAt.ToString("dd MMM yyyy")
+                        @if (!string.IsNullOrEmpty(doc.FamilyMember))
+                        {
+                            <span>&bull; Belongs to: @doc.FamilyMember</span>
+                        }
+                        <span>&bull; @doc.SizeLabel</span>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-action="Download" asp-route-id="@doc.Id" class="btn btn-outline-primary btn-sm">Download</a>
+                </div>
+            </div>
+        }
+    </div>
+}

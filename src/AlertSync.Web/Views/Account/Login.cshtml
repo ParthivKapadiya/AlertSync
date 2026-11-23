@@ -4,29 +4,69 @@
     ViewData["Title"] = "Login";
 }
 
-<h2>Sign in</h2>
-<p class="muted">Use the email and password from your AlertSync account.</p>
+<div class="auth-header">
+    <h2>Welcome Back!</h2>
+    <p class="auth-sub">Login to your account</p>
+</div>
+
 <form method="post">
     @Html.AntiForgeryToken()
     <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-    <div asp-validation-summary="ModelOnly" class="field-error"></div>
+    <div asp-validation-summary="ModelOnly" class="field-error mb-3"></div>
+
     <div class="mb-3">
-        <label class="form-label" asp-for="Email"></label>
-        <input class="form-control" asp-for="Email" />
+        <label class="form-label" asp-for="Email">Email Address</label>
+        <input class="form-control" asp-for="Email" placeholder="alex@example.com" />
         <span class="field-error" asp-validation-for="Email"></span>
     </div>
+
     <div class="mb-3">
-        <label class="form-label" asp-for="Password"></label>
-        <input class="form-control" asp-for="Password" />
+        <label class="form-label" asp-for="Password">Password</label>
+        <div class="input-password-wrap">
+            <input class="form-control" asp-for="Password" placeholder="••••••••" type="password" id="loginPassword" />
+            <button type="button" class="btn-toggle-pw" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Toggle password visibility">
+                <i class="bi bi-eye"></i>
+            </button>
+        </div>
         <span class="field-error" asp-validation-for="Password"></span>
     </div>
-    <div class="mb-3 check-row">
-        <input asp-for="RememberMe" />
-        <label asp-for="RememberMe"></label>
+
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div class="check-row">
+            <input class="form-check-input" asp-for="RememberMe" id="rememberMe" />
+            <label class="form-check-label ms-1" for="rememberMe">Remember me</label>
+        </div>
+        <a asp-action="ForgotPassword" class="auth-link-forgot">Forgot Password?</a>
     </div>
-    <button class="btn btn-primary w-100" type="submit">Login</button>
+
+    <button class="btn btn-primary w-100 btn-auth" type="submit">Login</button>
 </form>
-<p class="mt-3 mb-1"><a asp-action="ForgotPassword">Forgot password</a></p>
-<p class="mb-1"><a asp-action="Register">Create an account</a></p>
-<p class="mb-0">New here? Create an account, then your reminders and documents stay on this login.</p>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+
+<div class="auth-bottom-text text-center mt-4">
+    Don't have an account? <a asp-action="Register" class="auth-link-primary">Sign up</a>
+</div>
+
+<div class="demo-badge-card mt-4">
+    <div class="d-flex align-items-center gap-2 mb-1">
+        <i class="bi bi-info-circle-fill text-primary"></i>
+        <strong>Viva Demo Account:</strong>
+    </div>
+    <div class="small">Email: <code>demo@alertsync.com</code> &bull; Password: <code>Password123</code></div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePasswordVisibility(id, btn) {
+            const input = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+    </script>
+}

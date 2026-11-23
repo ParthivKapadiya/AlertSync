@@ -35,11 +35,11 @@ public class DocumentStore
             return;
         }
 
-        var full = Path.GetFullPath(path);
         var root = Path.GetFullPath(Root);
-        if (full.StartsWith(root, StringComparison.Ordinal) && File.Exists(full))
+        var resolved = ResolvePath(path, root);
+        if (resolved.StartsWith(root, StringComparison.Ordinal) && File.Exists(resolved))
         {
-            File.Delete(full);
+            File.Delete(resolved);
         }
     }
 
@@ -50,14 +50,41 @@ public class DocumentStore
             return null;
         }
 
-        var full = Path.GetFullPath(path);
         var root = Path.GetFullPath(Root);
-        if (!full.StartsWith(root, StringComparison.Ordinal) || !File.Exists(full))
+        var resolved = ResolvePath(path, root);
+        if (!resolved.StartsWith(root, StringComparison.Ordinal) || !File.Exists(resolved))
         {
             return null;
         }
 
-        return File.OpenRead(full);
+        return File.OpenRead(resolved);
+    }
+
+    private static string ResolvePath(string? path, string root)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return string.Empty;
+        }
+
+        var full = Path.GetFullPath(path);
+        if (full.StartsWith(root, StringComparison.Ordinal) && File.Exists(full))
+        {
+            return full;
+        }
+
+        var fileName = Path.GetFileName(path);
+        var dirName = Path.GetFileName(Path.GetDirectoryName(path) ?? string.Empty);
+        if (!string.IsNullOrEmpty(dirName) && !string.IsNullOrEmpty(fileName))
+        {
+            var candidate = Path.GetFullPath(Path.Combine(root, dirName, fileName));
+            if (candidate.StartsWith(root, StringComparison.Ordinal) && File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return full;
     }
 }
 

@@ -1,26 +1,69 @@
 @model DocumentSample
 @{
     ViewData["Title"] = "Document Details";
+    var ext = System.IO.Path.GetExtension(Model.FileLabel).TrimStart('.').ToLowerInvariant();
+    if (string.IsNullOrEmpty(ext)) { ext = "doc"; }
 }
 
-<div class="page-head">
+<div class="page-head mb-4">
     <div>
-        <h1>@Model.Name</h1>
-        <p>@Model.Description</p>
+        <h1 class="welcome-heading">Document Details</h1>
+        <p class="welcome-sub">Private metadata and secure file retrieval.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" asp-action="Download" asp-route-id="@Model.Id">Download</a>
-        <button class="btn btn-outline-danger" type="button" data-confirm="Delete this document?" data-action="@Url.Action("Delete", new { id = Model.Id })">Delete</button>
+        <a class="btn btn-primary" asp-action="Download" asp-route-id="@Model.Id">
+            <i class="bi bi-download"></i> Download
+        </a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="button" class="btn btn-outline-danger" data-confirm="Delete this document?" data-action="@Url.Action("Delete", new { id = Model.Id })">
+                <i class="bi bi-trash"></i> Delete
+            </button>
+        </form>
     </div>
 </div>
 
-<section class="panel">
-    <dl class="detail-grid">
-        <dt>Type</dt><dd>@Model.Type</dd>
-        <dt>Belongs to</dt><dd>@(Model.FamilyMember ?? "Personal")</dd>
-        <dt>File</dt><dd>@Model.FileLabel</dd>
-        <dt>Size</dt><dd>@Model.SizeLabel</dd>
-        <dt>Uploaded</dt><dd>@Model.UploadedAt.ToString("dd MMM yyyy")</dd>
-    </dl>
-    <p class="hint">Download is available only while you are signed in as the owner.</p>
-</section>
+<div class="panel" style="max-width: 720px; border-radius: 16px;">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="doc-format-badge badge-@ext" style="width: 52px; height: 52px; font-size: 14px;">
+            @ext.ToUpperInvariant()
+        </div>
+        <div>
+            <h2 class="mb-1" style="font-size: 1.4rem; font-weight: 800; color: #111827;">@Model.Name</h2>
+            <div class="text-muted small">@Model.FileLabel &bull; @Model.SizeLabel</div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <p class="text-muted mb-4" style="font-size: 0.95rem; line-height: 1.5;">@Model.Description</p>
+    }
+
+    <hr class="my-4" style="border-color: #ECEEF3;" />
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Document Type</div>
+            <div class="fw-bold text-dark">@Model.Type</div>
+        </div>
+        <div class="col-sm-6">
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Belongs To</div>
+            <div class="fw-bold text-dark">@(Model.FamilyMember ?? "Personal Document")</div>
+        </div>
+        <div class="col-sm-6">
+            <div class="text-muted small text-uppercase fw-semibold mb-1">File Size</div>
+            <div class="fw-bold text-dark">@Model.SizeLabel</div>
+        </div>
+        <div class="col-sm-6">
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Uploaded On</div>
+            <div class="fw-bold text-dark">@Model.UploadedAt.ToString("dd MMMM yyyy hh:mm tt")</div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-3 pt-3 border-top">
+        <a class="btn btn-primary" asp-action="Download" asp-route-id="@Model.Id">
+            <i class="bi bi-download"></i> Download File
+        </a>
+        <a class="btn btn-outline-primary" asp-action="Index">Back to Document Locker</a>
+    </div>
+</div>

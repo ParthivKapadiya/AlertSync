@@ -3,50 +3,61 @@
     ViewData["Title"] = "Categories";
 }
 
-<div class="page-head">
+<div class="page-head mb-4">
     <div>
-        <h1>Categories</h1>
-        <p>Groups for your reminders. The count is how many saved reminders use that name.</p>
+        <h1 class="welcome-heading">Categories</h1>
+        <p class="welcome-sub">Organize your reminders into operational groups with custom tags.</p>
     </div>
 </div>
 
-<div class="layout-grid">
-    <section class="panel">
-        <div class="table-wrap">
-            <table class="data-table">
-                <thead>
-                    <tr><th>Category</th><th>Description</th><th>Reminders</th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var category in Model.Categories)
-                    {
-                        <tr>
-                            <td><a class="row-title" asp-controller="Reminders" asp-action="Index" asp-route-category="@category.Name">@category.Name</a></td>
-                            <td>@category.Description</td>
-                            <td>@category.ReminderCount</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel" style="border-radius: 16px;">
+            <h3 class="mb-3" style="font-size: 1.15rem; font-weight: 700;">Your Categories</h3>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Category</th><th>Description</th><th class="text-end">Reminders</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <tr>
+                                <td>
+                                    <a class="row-title" asp-controller="Reminders" asp-action="Index" asp-route-category="@category.Name">
+                                        <i class="bi bi-tag-fill text-primary me-2"></i>@category.Name
+                                    </a>
+                                </td>
+                                <td class="text-muted small">@category.Description</td>
+                                <td class="text-end"><span class="done-badge">@category.ReminderCount</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </section>
-    <section class="panel">
-        <h2>Add a category</h2>
-        <form method="post" asp-action="Create">
-            @Html.AntiForgeryToken()
-            <div class="mb-3">
-                <label class="form-label" asp-for="Form.Name"></label>
-                <input class="form-control" asp-for="Form.Name" />
-                <span class="field-error" asp-validation-for="Form.Name"></span>
-            </div>
-            <div class="mb-3">
-                <label class="form-label" asp-for="Form.Description"></label>
-                <textarea class="form-control" asp-for="Form.Description" rows="3"></textarea>
-                <span class="field-error" asp-validation-for="Form.Description"></span>
-            </div>
-            <button class="btn btn-primary" type="submit">Save category</button>
-        </form>
-    </section>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel" style="border-radius: 16px;">
+            <h3 class="mb-3" style="font-size: 1.15rem; font-weight: 700;">Add New Category</h3>
+            <form method="post" asp-action="Create">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Form.Name">Category Name</label>
+                    <input class="form-control" asp-for="Form.Name" placeholder="e.g. Utility Bills, Subscriptions" />
+                    <span class="field-error" asp-validation-for="Form.Name"></span>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" asp-for="Form.Description">Description</label>
+                    <textarea class="form-control" asp-for="Form.Description" rows="3" placeholder="Brief notes about this category..."></textarea>
+                    <span class="field-error" asp-validation-for="Form.Description"></span>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">
+                    <i class="bi bi-plus-circle"></i> Save Category
+                </button>
+            </form>
+        </div>
+    </div>
 </div>
 
 @section Scripts {

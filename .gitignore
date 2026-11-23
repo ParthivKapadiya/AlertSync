@@ -10,3 +10,4 @@ App_Data/
 *.db-wal
 TestResults/
 .DS_Store
+Library/

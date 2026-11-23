@@ -3,16 +3,19 @@
     ViewData["Title"] = "Add Family Member";
 }
 
-<div class="page-head">
+<div class="page-head mb-4">
     <div>
-        <h1>Add family member</h1>
-        <p>Name and relationship are required. Date of birth and notes are optional.</p>
+        <h1 class="welcome-heading">Add Family Member</h1>
+        <p class="welcome-sub">Create a profile to organize family records, health cards, and documents.</p>
     </div>
     <a class="btn btn-outline-primary" asp-action="Index">Cancel</a>
 </div>
-<form class="panel" method="post" style="max-width:640px;">
+<form class="panel form-grid" method="post" style="max-width:680px; border-radius: 16px;">
     @Html.AntiForgeryToken()
     <partial name="_Form" />
-    <button class="btn btn-primary" type="submit">Save member</button>
+    <div class="span-2 d-flex justify-content-end gap-3 pt-3 border-top">
+        <a class="btn btn-outline-primary" asp-action="Index">Cancel</a>
+        <button class="btn btn-primary" type="submit">Save Member</button>
+    </div>
 </form>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

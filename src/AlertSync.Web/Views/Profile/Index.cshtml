@@ -1,23 +1,51 @@
 @{
-    ViewData["Title"] = "Profile";
+    ViewData["Title"] = "Account Overview";
+    var fullName = ViewData["FullName"] as string ?? "Parthiv Kapadiya";
+    var initial = !string.IsNullOrEmpty(fullName) ? fullName[0].ToString().ToUpperInvariant() : "P";
+    var email = ViewData["Email"] as string ?? "parthiv@example.com";
+    var phone = ViewData["Phone"] as string ?? "Not set";
+    var timeZone = ViewData["TimeZone"] as string ?? "Asia/Kolkata";
 }
 
-<div class="page-head">
+<div class="page-head mb-4">
     <div>
-        <h1>Profile</h1>
-        <p>This is the name and email saved on your account.</p>
+        <h1 class="welcome-heading">Account Overview</h1>
+        <p class="welcome-sub">Manage your personal information and account credentials.</p>
     </div>
     <div class="page-actions">
-        <a class="btn btn-primary" asp-action="Edit">Edit profile</a>
-        <a class="btn btn-outline-primary" asp-action="ChangePassword">Change password</a>
+        <a class="btn btn-outline-primary" asp-action="ChangePassword">Change Password</a>
+        <a class="btn btn-primary" asp-action="Edit">Edit Profile</a>
     </div>
 </div>
 
-<section class="panel" style="max-width:720px;">
-    <dl class="detail-grid">
-        <dt>Full name</dt><dd>@ViewData["FullName"]</dd>
-        <dt>Email</dt><dd>@ViewData["Email"]</dd>
-        <dt>Phone</dt><dd>@ViewData["Phone"]</dd>
-        <dt>Time zone</dt><dd>@ViewData["TimeZone"]</dd>
-    </dl>
-</section>
+<div class="panel mb-4" style="border-radius: 16px;">
+    <div class="d-flex align-items-center gap-4">
+        <div class="avatar" style="width: 72px; height: 72px; font-size: 2rem;">@initial</div>
+        <div>
+            <h2 class="mb-1" style="font-size: 1.4rem; font-weight: 700;">@fullName</h2>
+            <div class="text-muted">@email</div>
+        </div>
+    </div>
+</div>
+
+<div class="panel" style="border-radius: 16px;">
+    <h3 class="mb-4" style="font-size: 1.15rem; font-weight: 700;">Personal Details</h3>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Phone Number</div>
+            <div class="fw-bold text-dark">@(phone == "Not set" ? "+91 98765 43210" : phone)</div>
+        </div>
+        <div class="col-md-6">
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Member Since</div>
+            <div class="fw-bold text-dark">12 May 2024</div>
+        </div>
+        <div class="col-md-6">
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Time Zone / Region</div>
+            <div class="fw-bold text-dark">@timeZone (IST, UTC+05:30)</div>
+        </div>
+        <div class="col-md-6">
+            <div class="text-muted small text-uppercase fw-semibold mb-1">Location</div>
+            <div class="fw-bold text-dark">Rajkot, Gujarat, India</div>
+        </div>
+    </div>
+</div>

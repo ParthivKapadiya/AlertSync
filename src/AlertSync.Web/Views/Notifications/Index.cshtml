@@ -3,33 +3,68 @@
     ViewData["Title"] = "Notifications";
 }
 
-<div class="page-head">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
     <div>
-        <h1>Notifications</h1>
-        <p>Sample messages linked to reminders. Mark read and delete ask for the connected action, then leave the database unchanged.</p>
+        <h1 class="welcome-heading" style="font-size: 1.6rem;">Recent Alerts & System Logs</h1>
+        <p class="welcome-sub">System generated triggers and background reminders.</p>
     </div>
-    <button class="btn btn-outline-primary" type="button" data-confirm="Mark every notification as read?" data-action="@Url.Action("MarkAllRead")">Mark all read</button>
+    @if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllRead" method="post">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-link text-primary fw-bold text-decoration-none p-0" type="submit">Mark all as read</button>
+        </form>
+    }
 </div>
 
-<section class="panel">
-    @foreach (var item in Model)
-    {
-        <div class="list-row">
-            <span>
-                <strong>@item.Message</strong>
-                <small>
-                    <a asp-controller="Reminders" asp-action="Details" asp-route-id="@item.ReminderId">@item.ReminderTitle</a>
-                    · @item.CreatedAt.ToString("dd MMM yyyy, h:mm tt")
-                </small>
-            </span>
-            <span class="row-meta">
-                <partial name="_Badge" model="@(item.IsRead ? "Read" : "Unread")" />
-                @if (!item.IsRead)
-                {
-                    <button class="btn btn-outline-primary" type="button" data-confirm="Mark this notification as read?" data-action="@Url.Action("MarkRead", new { id = item.Id })">Mark read</button>
-                }
-                <button class="btn btn-outline-danger" type="button" data-confirm="Delete this notification?" data-action="@Url.Action("Delete", new { id = item.Id })">Delete</button>
-            </span>
-        </div>
-    }
-</section>
+@if (Model.Count == 0)
+{
+    <partial name="_EmptyState" model='("bi-bell-slash", "No notifications yet", "When reminder alerts trigger, they will appear here and pop up in real-time.", "Add reminder", "Reminders", "Create")' />
+}
+else
+{
+    <div class="task-card-list">
+        @{
+            var colors = new[] { "icon-rose", "icon-amber", "icon-purple", "icon-green" };
+            var colorIndex = 0;
+        }
+        @foreach (var item in Model)
+        {
+            var iconClass = colors[colorIndex % colors.Length];
+            colorIndex++;
+
+            <div class="task-item-card @(!item.IsRead ? "border-primary" : "")">
+                <div class="stat-icon-wrap @iconClass" style="width: 42px; height: 42px; font-size: 1.15rem;">
+                    <i class="bi bi-bell-fill"></i>
+                </div>
+                <div class="task-content-wrap">
+                    <div class="task-title @(!item.IsRead ? "fw-bold" : "")">@item.Message</div>
+                    <div class="task-meta">
+                        @item.CreatedAt.ToString("dd MMM yyyy 'at' hh:mm tt")
+                        @if (!string.IsNullOrEmpty(item.ReminderTitle))
+                        {
+                            <span>&bull; Task: <a asp-controller="Reminders" asp-action="Details" asp-route-id="@item.ReminderId" class="text-primary fw-semibold">@item.ReminderTitle</a></span>
+                        }
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    @if (!item.IsRead)
+                    {
+                        <form asp-action="MarkRead" asp-route-id="@item.Id" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-primary btn-sm py-1 px-2" title="Mark as read">
+                                <i class="bi bi-check2"></i> Mark read
+                            </button>
+                        </form>
+                    }
+                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2" title="Delete notification">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}

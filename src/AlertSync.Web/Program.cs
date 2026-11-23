@@ -83,6 +83,8 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AlertSyncDbContext>();
     db.Database.Migrate();
     db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    await AccountSetup.EnsureDemoUserAsync(userManager, db);
 }
 
 if (!app.Environment.IsDevelopment())

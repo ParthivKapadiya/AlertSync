@@ -1,49 +1,29 @@
 @model ReminderListViewModel
 @{
     ViewData["Title"] = "My Tasks";
+    var activeStatus = Model.Status ?? "";
 }
 
-<div class="page-head">
-    <div>
-        <h1>My Tasks</h1>
-        <p>Search and filter your reminders. Each title opens its details.</p>
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div class="tabs-segmented">
+        <a asp-action="Index" asp-route-status="" class="tab-segment @(string.IsNullOrEmpty(activeStatus) ? "active" : "")">All</a>
+        <a asp-action="Index" asp-route-status="Pending" class="tab-segment @(activeStatus == "Pending" ? "active" : "")">Pending</a>
+        <a asp-action="Index" asp-route-status="Completed" class="tab-segment @(activeStatus == "Completed" ? "active" : "")">Completed</a>
     </div>
-    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Add reminder</a>
+
+    <div class="d-flex align-items-center gap-2">
+        <form method="get" class="d-flex align-items-center gap-2">
+            <input type="hidden" name="status" value="@Model.Status" />
+            <input type="hidden" name="q" value="@Model.Search" />
+            <select name="sort" class="form-select form-select-sm" style="width: auto; min-height: 38px;" onchange="this.form.submit()">
+                <!option value="due" @(Model.Sort != "title" ? "selected" : null)>Sort by: Due Date</!option>
+                <!option value="title" @(Model.Sort == "title" ? "selected" : null)>Sort by: Title</!option>
+            </select>
+        </form>
+        <a class="btn btn-primary" asp-action="Create">
+            <i class="bi bi-plus-lg"></i> Add Reminder
+        </a>
+    </div>
 </div>
 
-<form class="filter-bar panel" method="get">
-    <div>
-        <label class="form-label" for="q">Search title</label>
-        <input class="form-control" id="q" name="q" value="@Model.Search" placeholder="Insurance, assignment..." />
-    </div>
-    <div>
-        <label class="form-label" for="category">Category</label>
-        <select class="form-select" id="category" name="category" asp-items="@(new SelectList((IEnumerable<string>?)ViewBag.CategoryNames ?? LayoutSampleCatalog.CategoryNames, Model.Category))">
-            <option value="">All</option>
-        </select>
-    </div>
-    <div>
-        <label class="form-label" for="priority">Priority</label>
-        <select class="form-select" id="priority" name="priority" asp-items="@(new SelectList(LayoutSampleCatalog.Priorities, Model.Priority))">
-            <option value="">All</option>
-        </select>
-    </div>
-    <div>
-        <label class="form-label" for="status">Status</label>
-        <select class="form-select" id="status" name="status" asp-items="@(new SelectList(LayoutSampleCatalog.Statuses, Model.Status))">
-            <option value="">All</option>
-        </select>
-    </div>
-    <div>
-        <label class="form-label" for="sort">Sort</label>
-        <select class="form-select" id="sort" name="sort">
-            <!option value="due" @(Model.Sort != "title" ? "selected" : null)>Due date</!option>
-            <!option value="title" @(Model.Sort == "title" ? "selected" : null)>Title</!option>
-        </select>
-    </div>
-    <button class="btn btn-primary" type="submit">Apply</button>
-</form>
-
-<section class="panel">
-    <partial name="_Table" model="Model.Items" />
-</section>
+<partial name="_Table" model="Model.Items" />

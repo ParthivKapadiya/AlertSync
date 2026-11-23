@@ -1,110 +1,147 @@
 @model DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
+    var fullName = ViewData["ShellName"] as string ?? "Parthiv Kapadiya";
+    var firstName = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Parthiv";
+
+    string FormatDue(DateTime dueAt)
+    {
+        var localNow = DateTime.Now;
+        var diff = dueAt.Date - localNow.Date;
+        if (diff.TotalDays == 0)
+        {
+            return $"Due Today at {dueAt:hh:mm tt}";
+        }
+        if (diff.TotalDays == 1)
+        {
+            return $"Due Tomorrow {dueAt:hh:mm tt}";
+        }
+        if (diff.TotalDays > 1)
+        {
+            return $"Due in {(int)diff.TotalDays} Days";
+        }
+        return dueAt.ToString("dd MMM yyyy, hh:mm tt");
+    }
 }
 
-<div class="page-head">
-    <div>
-        <h1>Dashboard</h1>
-        <p>Counts come from the reminders and documents saved for this account.</p>
-    </div>
-    <div class="page-actions">
-        <a class="btn btn-outline-primary" asp-controller="Documents" asp-action="Create"><i class="bi bi-upload"></i> Upload document</a>
-        <a class="btn btn-primary" asp-controller="Reminders" asp-action="Create"><i class="bi bi-plus-lg"></i> Add reminder</a>
-    </div>
+<div class="dash-welcome mb-4">
+    <h1 class="welcome-heading">Hello, @(firstName)!</h1>
+    <p class="welcome-sub">Here is a summary of your smart alerts and operational workspace today.</p>
 </div>
 
-<section class="stat-grid">
-    <a class="stat-card" asp-controller="Reminders" asp-action="Index">
-        <span class="stat-icon"><i class="bi bi-bell"></i></span>
-        <span><strong>@Model.TotalReminders</strong><small>Total reminders</small></span>
+<div class="dash-stat-row mb-4">
+    <a asp-controller="Reminders" asp-action="Index" class="stat-box text-decoration-none">
+        <div class="stat-icon-wrap icon-purple">
+            <i class="bi bi-list-task"></i>
+        </div>
+        <div class="stat-content">
+            <span class="stat-label">Total Tasks</span>
+            <div class="stat-num">@Model.TotalReminders</div>
+        </div>
     </a>
-    <a class="stat-card" asp-controller="Reminders" asp-action="Index" asp-route-status="Pending">
-        <span class="stat-icon"><i class="bi bi-clock"></i></span>
-        <span><strong>@Model.Pending</strong><small>Pending tasks</small></span>
+    <a asp-controller="Reminders" asp-action="Index" asp-route-status="Pending" class="stat-box text-decoration-none">
+        <div class="stat-icon-wrap icon-amber">
+            <i class="bi bi-clock-history"></i>
+        </div>
+        <div class="stat-content">
+            <span class="stat-label">Pending</span>
+            <div class="stat-num">@Model.Pending</div>
+        </div>
     </a>
-    <a class="stat-card" asp-controller="Reminders" asp-action="Completed">
-        <span class="stat-icon"><i class="bi bi-check-circle"></i></span>
-        <span><strong>@Model.Completed</strong><small>Completed tasks</small></span>
+    <a asp-controller="Reminders" asp-action="Completed" class="stat-box text-decoration-none">
+        <div class="stat-icon-wrap icon-green">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="stat-content">
+            <span class="stat-label">Completed</span>
+            <div class="stat-num">@Model.Completed</div>
+        </div>
     </a>
-    <a class="stat-card" asp-controller="Reminders" asp-action="Index" asp-route-status="Overdue">
-        <span class="stat-icon"><i class="bi bi-exclamation-circle"></i></span>
-        <span><strong>@Model.Overdue</strong><small>Overdue tasks</small></span>
+    <a asp-controller="Reminders" asp-action="Index" asp-route-status="Overdue" class="stat-box text-decoration-none">
+        <div class="stat-icon-wrap icon-rose">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <div class="stat-content">
+            <span class="stat-label">Overdue</span>
+            <div class="stat-num">@Model.Overdue</div>
+        </div>
     </a>
-    <a class="stat-card" asp-controller="Documents" asp-action="Index">
-        <span class="stat-icon"><i class="bi bi-folder2"></i></span>
-        <span><strong>@Model.Documents</strong><small>Stored documents</small></span>
-    </a>
-</section>
+</div>
 
-<div class="layout-grid">
-    <div class="stack">
-        <section class="panel">
-            <div class="panel-head">
-                <h2>Today's reminders</h2>
-                <a asp-controller="Calendar" asp-action="Index">Open calendar</a>
-            </div>
-            @if (Model.Today.Count == 0)
+<div class="dash-columns-grid">
+    <!-- Column 1: Upcoming Deadlines -->
+    <div class="dash-column">
+        <div class="dash-col-header">
+            <h3>Upcoming Deadlines</h3>
+        </div>
+        <div class="dash-cards-list">
+            @if (Model.Upcoming.Count == 0)
             {
-                <partial name="_EmptyState" model='("bi-sun", "Nothing due today", "Reminders due today will appear here.", "Add reminder", "Reminders", "Create")' />
+                <div class="dash-empty-card">
+                    <i class="bi bi-calendar-check mb-1 d-block text-muted"></i>
+                    No upcoming deadlines
+                </div>
             }
             else
             {
-                foreach (var item in Model.Today)
+                @foreach (var item in Model.Upcoming)
                 {
-                    <a class="list-row" asp-controller="Reminders" asp-action="Details" asp-route-id="@item.Id">
-                        <span><strong>@item.Title</strong><small>@item.DueAt.ToString("dd MMM yyyy, h:mm tt") · @item.Category</small></span>
-                        <span class="row-meta"><partial name="_Badge" model="@item.Priority" /> <partial name="_Badge" model="@item.Status" /></span>
+                    <a asp-controller="Reminders" asp-action="Details" asp-route-id="@item.Id" class="dash-item-card">
+                        <div class="item-main">
+                            <div class="item-title">@item.Title</div>
+                            <div class="item-due">@FormatDue(item.DueAt)</div>
+                        </div>
+                        <span class="priority-badge badge-@item.Priority.ToLowerInvariant()">@item.Priority</span>
                     </a>
                 }
             }
-        </section>
-        <section class="panel">
-            <div class="panel-head">
-                <h2>Upcoming deadlines</h2>
-                <a asp-controller="Reminders" asp-action="Upcoming">View all</a>
-            </div>
-            @foreach (var item in Model.Upcoming)
-            {
-                <a class="list-row" asp-controller="Reminders" asp-action="Details" asp-route-id="@item.Id">
-                    <span><strong>@item.Title</strong><small>@item.DueAt.ToString("dd MMM yyyy, h:mm tt")</small></span>
-                    <span class="row-meta"><partial name="_Badge" model="@item.Priority" /></span>
-                </a>
-            }
-        </section>
+        </div>
     </div>
-    <div class="stack">
-        <section class="panel">
-            <h2>Quick actions</h2>
-            <a class="quick-link" asp-controller="Reminders" asp-action="Create"><i class="bi bi-plus-lg"></i> Add a reminder</a>
-            <a class="quick-link" asp-controller="Documents" asp-action="Create"><i class="bi bi-upload"></i> Upload a document</a>
-            <a class="quick-link" asp-controller="Calendar" asp-action="Index"><i class="bi bi-calendar3"></i> Open the calendar</a>
-            <a class="quick-link" asp-controller="Family" asp-action="Create"><i class="bi bi-person-plus"></i> Add a family member</a>
-        </section>
-        <section class="panel">
-            <div class="panel-head">
-                <h2>Recent notifications</h2>
-                <a asp-controller="Notifications" asp-action="Index">View all</a>
-            </div>
-            @foreach (var item in Model.Notifications)
+
+    <!-- Column 2: Today's Reminders -->
+    <div class="dash-column">
+        <div class="dash-col-header">
+            <h3>Today's Reminders</h3>
+        </div>
+        <div class="dash-cards-list">
+            @if (Model.Today.Count == 0)
             {
-                <a class="list-row" asp-controller="Reminders" asp-action="Details" asp-route-id="@item.ReminderId">
-                    <span><strong>@item.Message</strong><small>@item.CreatedAt.ToString("dd MMM, h:mm tt")</small></span>
-                    @if (!item.IsRead)
-                    {
-                        <partial name="_Badge" model='@("Unread")' />
-                    }
-                </a>
+                <div class="dash-empty-card">
+                    <i class="bi bi-sun mb-1 d-block text-muted"></i>
+                    Nothing scheduled for today
+                </div>
             }
-        </section>
-        <section class="panel">
-            <h2>Recently added</h2>
-            @foreach (var item in Model.Recent)
+            else
             {
-                <a class="list-row" asp-controller="Reminders" asp-action="Details" asp-route-id="@item.Id">
-                    <span><strong>@item.Title</strong><small>Added @item.CreatedAt.ToString("dd MMM yyyy")</small></span>
-                </a>
+                @foreach (var item in Model.Today)
+                {
+                    <a asp-controller="Reminders" asp-action="Details" asp-route-id="@item.Id" class="dash-item-card align-items-center">
+                        <span class="time-pill">@item.DueAt.ToString("hh:mm tt")</span>
+                        <span class="item-title flex-grow-1 ms-3">@item.Title</span>
+                    </a>
+                }
             }
-        </section>
+        </div>
+    </div>
+
+    <!-- Column 3: Quick Actions -->
+    <div class="dash-column dash-actions-col">
+        <div class="dash-col-header">
+            <h3>Quick Actions</h3>
+        </div>
+        <div class="quick-action-buttons">
+            <a asp-controller="Reminders" asp-action="Create" class="btn btn-action-primary">
+                <i class="bi bi-plus-circle"></i> + Add Reminder
+            </a>
+            <a asp-controller="Documents" asp-action="Create" class="btn btn-action-secondary">
+                <i class="bi bi-upload"></i> Upload Document
+            </a>
+            <a asp-controller="Family" asp-action="Create" class="btn btn-action-secondary mt-2">
+                <i class="bi bi-people"></i> Add Family Member
+            </a>
+            <a asp-controller="Calendar" asp-action="Index" class="btn btn-action-secondary mt-2">
+                <i class="bi bi-calendar3"></i> Open Calendar
+            </a>
+        </div>
     </div>
 </div>

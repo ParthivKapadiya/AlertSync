@@ -8,37 +8,50 @@
 }
 else
 {
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Title</th>
-                    <th>Due</th>
-                    @if (showCompleted)
+    <div class="task-card-list">
+        @foreach (var item in Model)
+        {
+            <div class="task-item-card @(item.IsCompleted ? "task-completed" : "")">
+                <div class="task-check-wrap">
+                    @if (!item.IsCompleted)
                     {
-                        <th>Completed</th>
+                        <form asp-controller="Reminders" asp-action="Complete" asp-route-id="@item.Id" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-check-task" title="Mark as completed">
+                                <i class="bi bi-square"></i>
+                            </button>
+                        </form>
                     }
-                    <th>Category</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                        <td><a class="row-title" asp-controller="Reminders" asp-action="Details" asp-route-id="@item.Id">@item.Title</a></td>
-                        <td>@item.DueAt.ToString("dd MMM yyyy, h:mm tt")</td>
-                        @if (showCompleted)
+                    else
+                    {
+                        <span class="btn-check-task completed" title="Completed">
+                            <i class="bi bi-check-square-fill"></i>
+                        </span>
+                    }
+                </div>
+                <a asp-controller="Reminders" asp-action="Details" asp-route-id="@item.Id" class="task-content-wrap">
+                    <div class="task-title">@item.Title</div>
+                    <div class="task-meta">
+                        @(item.IsCompleted && item.CompletedAt.HasValue
+                            ? $"Completed on {item.CompletedAt.Value:dd MMM yyyy, hh:mm tt}"
+                            : $"{item.DueAt:dd MMM yyyy 'at' hh:mm tt}")
+                        @if (!string.IsNullOrEmpty(item.Category))
                         {
-                            <td>@(item.CompletedAt?.ToString("dd MMM yyyy") ?? "—")</td>
+                            <span class="task-cat">&bull; @item.Category</span>
                         }
-                        <td>@item.Category</td>
-                        <td><partial name="_Badge" model="@item.Priority" /></td>
-                        <td><partial name="_Badge" model="@item.Status" /></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                    </div>
+                </a>
+                <div class="task-actions-wrap">
+                    @if (showCompleted || item.IsCompleted)
+                    {
+                        <span class="done-badge">Done</span>
+                    }
+                    else
+                    {
+                        <span class="priority-badge badge-@item.Priority.ToLowerInvariant()">@item.Priority</span>
+                    }
+                </div>
+            </div>
+        }
     </div>
 }

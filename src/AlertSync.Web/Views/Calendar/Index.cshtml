@@ -2,15 +2,17 @@
     ViewData["Title"] = "Calendar";
 }
 
-<div class="page-head">
+<div class="page-head mb-4">
     <div>
-        <h1>Calendar</h1>
-        <p>Month, week, and day views. Click an event to open the reminder details screen.</p>
+        <h1 class="welcome-heading">Calendar</h1>
+        <p class="welcome-sub">Interactive month, week, and day views for your schedule.</p>
     </div>
-    <a class="btn btn-primary" asp-controller="Reminders" asp-action="Create">Add reminder</a>
+    <a class="btn btn-primary" asp-controller="Reminders" asp-action="Create">
+        <i class="bi bi-plus-lg"></i> Add Reminder
+    </a>
 </div>
 
-<div class="legend">
+<div class="legend mb-3">
     <span><i class="dot dot-high"></i>High</span>
     <span><i class="dot dot-medium"></i>Medium</span>
     <span><i class="dot dot-low"></i>Low</span>
@@ -21,11 +23,23 @@
     <div id="calendar"></div>
 </div>
 
+<div class="calendar-selected-events mt-4">
+    <h3 class="welcome-heading mb-3" style="font-size: 1.15rem;" id="calendarSelectedDateLabel">Scheduled Events</h3>
+    <div id="calendarEventsList" class="d-flex flex-wrap gap-3">
+        <!-- Rendered dynamically on event or date click -->
+        <div class="text-muted small">Click any event on the calendar to open its complete details.</div>
+    </div>
+</div>
+
 @section Scripts {
     <script src="~/lib/fullcalendar/index.global.min.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            const calendar = new FullCalendar.Calendar(document.getElementById("calendar"), {
+            const calendarEl = document.getElementById("calendar");
+            const eventsList = document.getElementById("calendarEventsList");
+            const dateLabel = document.getElementById("calendarSelectedDateLabel");
+
+            const calendar = new FullCalendar.Calendar(calendarEl, {
                 initialView: "dayGridMonth",
                 height: "auto",
                 headerToolbar: {
@@ -38,6 +52,24 @@
                     if (info.event.url) {
                         info.jsEvent.preventDefault();
                         window.location.href = info.event.url;
+                    }
+                },
+                dateClick: function (info) {
+                    const clickedDate = info.dateStr;
+                    dateLabel.textContent = new Date(clickedDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+                    const dayEvents = calendar.getEvents().filter(e => e.startStr.startsWith(clickedDate));
+                    if (dayEvents.length === 0) {
+                        eventsList.innerHTML = '<div class="dash-empty-card w-100">No events scheduled on this day</div>';
+                    } else {
+                        eventsList.innerHTML = dayEvents.map(e => {
+                            const timeStr = e.start ? e.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'All Day';
+                            return `
+                                <a href="${e.url || '#'}" class="dash-item-card" style="min-width: 280px;">
+                                    <span class="time-pill">${timeStr}</span>
+                                    <span class="item-title flex-grow-1 ms-3">${e.title}</span>
+                                </a>
+                            `;
+                        }).join('');
                     }
                 }
             });

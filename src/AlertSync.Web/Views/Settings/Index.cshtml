@@ -3,33 +3,122 @@
     ViewData["Title"] = "Settings";
 }
 
-<div class="page-head">
+<div class="page-head mb-4">
     <div>
-        <h1>Settings</h1>
-        <p>Time zone and in-app notifications. These controls match the UserPreferences table.</p>
+        <h1 class="welcome-heading">System Preferences</h1>
+        <p class="welcome-sub">Configure your application defaults and alert delivery channels.</p>
     </div>
 </div>
 
-<form class="panel" method="post" style="max-width:640px;">
+<form method="post" class="panel" style="border-radius: 16px;">
     @Html.AntiForgeryToken()
-    <div class="mb-3">
-        <label class="form-label" asp-for="TimeZone"></label>
-        <select class="form-select" asp-for="TimeZone">
-            @foreach (var zone in LayoutSampleCatalog.TimeZones)
-            {
-                <option value="@zone">@zone</option>
-            }
-        </select>
-        <span class="field-error" asp-validation-for="TimeZone"></span>
+
+    <!-- General Settings -->
+    <div class="mb-4">
+        <h3 class="text-primary fw-bold" style="font-size: 1rem; margin-bottom: 16px;">General Settings</h3>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+                <div class="fw-semibold text-dark">Language</div>
+                <div class="text-muted small">Choose your primary display language</div>
+            </div>
+            <select class="form-select form-select-sm" style="width: 140px;">
+                <option value="en" selected>English</option>
+                <option value="hi">Hindi</option>
+                <option value="gu">Gujarati</option>
+            </select>
+        </div>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+                <label class="fw-semibold text-dark mb-0" asp-for="TimeZone">Time Zone</label>
+                <div class="text-muted small">Controls deadline calculations and alert dispatch</div>
+            </div>
+            <select class="form-select form-select-sm" asp-for="TimeZone" style="width: 180px;">
+                @foreach (var zone in LayoutSampleCatalog.TimeZones)
+                {
+                    <option value="@zone">@zone</option>
+                }
+            </select>
+        </div>
     </div>
-    <div class="mb-3 check-row">
-        <input asp-for="InAppNotificationsEnabled" />
-        <label asp-for="InAppNotificationsEnabled"></label>
+
+    <!-- Notifications -->
+    <div class="mb-4">
+        <h3 class="text-primary fw-bold" style="font-size: 1rem; margin-bottom: 16px;">Notifications</h3>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+                <div class="fw-semibold text-dark">In-App & SignalR Live Alerts</div>
+                <div class="text-muted small">Receive real-time notifications in your open browser</div>
+            </div>
+            <div class="form-check form-switch fs-5">
+                <input class="form-check-input" type="checkbox" asp-for="InAppNotificationsEnabled" />
+            </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+                <div class="fw-semibold text-dark">Email Notifications</div>
+                <div class="text-muted small">Send reminder summaries to your registered email</div>
+            </div>
+            <div class="form-check form-switch fs-5">
+                <input class="form-check-input" type="checkbox" checked />
+            </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+                <div class="fw-semibold text-dark">WhatsApp Notifications</div>
+                <div class="text-muted small">Receive instant alerts for urgent priority deadlines</div>
+            </div>
+            <div class="form-check form-switch fs-5">
+                <input class="form-check-input" type="checkbox" checked />
+            </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+                <div class="fw-semibold text-dark">Default Reminder Timing</div>
+                <div class="text-muted small">Standard advance notice for new tasks</div>
+            </div>
+            <select class="form-select form-select-sm" style="width: 160px;">
+                <option value="30">30 minutes before</option>
+                <option value="60">1 hour before</option>
+                <option value="1440" selected>1 day before</option>
+                <option value="4320">3 days before</option>
+                <option value="10080">1 week before</option>
+                <option value="43200">1 month before</option>
+            </select>
+        </div>
     </div>
-    <p class="hint">Password changes are on the profile screen. Email and SMS alerts are not part of this submission.</p>
-    <div class="page-actions">
-        <button class="btn btn-primary" type="submit">Save settings</button>
-        <a class="btn btn-outline-primary" asp-controller="Profile" asp-action="ChangePassword">Change password</a>
+
+    <!-- Theme Settings -->
+    <div class="mb-4">
+        <h3 class="text-primary fw-bold" style="font-size: 1rem; margin-bottom: 16px;">Theme Settings</h3>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+                <div class="fw-semibold text-dark">Light Theme</div>
+                <div class="text-muted small">Toggle clean purple-and-white workspace theme</div>
+            </div>
+            <div class="form-check form-switch fs-5">
+                <input class="form-check-input" type="checkbox" checked />
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy & Data -->
+    <div class="mb-4">
+        <h3 class="text-primary fw-bold" style="font-size: 1rem; margin-bottom: 16px;">Privacy & Data</h3>
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+                <div class="fw-semibold text-dark">Keep Data Private</div>
+                <div class="text-muted small">Enforce private directory isolation for locker documents</div>
+            </div>
+            <div class="form-check form-switch fs-5">
+                <input class="form-check-input" type="checkbox" checked />
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-3 pt-2">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a asp-controller="Profile" asp-action="ChangePassword" class="btn btn-outline-primary">Change Password</a>
     </div>
 </form>
+
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

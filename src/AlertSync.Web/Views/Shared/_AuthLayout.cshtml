@@ -6,27 +6,31 @@
     <title>@ViewData["Title"] · AlertSync</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="auth-body">
     <div class="auth-shell">
         <aside class="auth-aside">
-            <div>
-                <div class="brand" style="padding-left:0;">
-                    <span class="brand-mark"><i class="bi bi-bell-fill"></i></span>
-                    <span><strong>AlertSync</strong><small>Smart Reminder and Digital Asset Management</small></span>
-                </div>
-                <h1>One place for deadlines and family documents.</h1>
-                <p>Track renewals, assignments, and appointments, then keep the related documents together.</p>
+            <div class="auth-brand">
+                <i class="bi bi-bell-fill"></i>
+                <span>AlertSync</span>
             </div>
-            <ul>
-                <li>Reminders with priority, category, and lead time</li>
-                <li>Calendar, upcoming deadlines, and completed tasks</li>
-                <li>A private locker for personal and family documents</li>
-            </ul>
+            <div class="auth-hero-center">
+                <div class="auth-hero-icon-wrap">
+                    <div class="auth-pulse-ring"></div>
+                    <div class="auth-hero-icon">
+                        <i class="bi bi-bell"></i>
+                    </div>
+                </div>
+                <h1 class="auth-hero-title">Smart Reminders,<br />Better Time Management</h1>
+                <p class="auth-hero-desc">Sync your critical deadlines, documents, and dynamic routines into one automated, predictive workspace.</p>
+            </div>
+            <div class="auth-footer-tag">
+                &copy; @DateTime.UtcNow.Year AlertSync Digital Ecosystem
+            </div>
         </aside>
         <main class="auth-panel">
             <div class="auth-card">

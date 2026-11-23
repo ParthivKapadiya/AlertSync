@@ -3,24 +3,24 @@
     ViewData["Title"] = "Upload Document";
 }
 
-<div class="page-head">
+<div class="page-head mb-4">
     <div>
-        <h1>Upload document</h1>
-        <p>PDF, JPG, JPEG, and PNG only, up to 5 MB. The file is stored privately for this account.</p>
+        <h1 class="welcome-heading">Upload Document</h1>
+        <p class="welcome-sub">PDF, JPG, JPEG, and PNG files up to 5 MB are encrypted and stored privately.</p>
     </div>
     <a class="btn btn-outline-primary" asp-action="Index">Cancel</a>
 </div>
 
-<form class="panel form-grid" method="post" enctype="multipart/form-data">
+<form class="panel form-grid" method="post" enctype="multipart/form-data" style="max-width: 720px; border-radius: 16px;">
     @Html.AntiForgeryToken()
     <div asp-validation-summary="ModelOnly" class="field-error span-2"></div>
     <div>
-        <label class="form-label" asp-for="DocumentName"></label>
-        <input class="form-control" asp-for="DocumentName" />
+        <label class="form-label" asp-for="DocumentName">Document Name</label>
+        <input class="form-control" asp-for="DocumentName" placeholder="e.g. Health Insurance Policy" />
         <span class="field-error" asp-validation-for="DocumentName"></span>
     </div>
     <div>
-        <label class="form-label" asp-for="DocumentType"></label>
+        <label class="form-label" asp-for="DocumentType">Document Type</label>
         <select class="form-select" asp-for="DocumentType">
             <option value="">Select a type</option>
             @foreach (var type in LayoutSampleCatalog.DocumentTypes)
@@ -31,7 +31,7 @@
         <span class="field-error" asp-validation-for="DocumentType"></span>
     </div>
     <div>
-        <label class="form-label" asp-for="FamilyMember"></label>
+        <label class="form-label" asp-for="FamilyMember">Family Member</label>
         <select class="form-select" asp-for="FamilyMember">
             <option value="">Personal document</option>
             @foreach (var member in (IEnumerable<FamilySample>?)ViewBag.FamilyMembers ?? Array.Empty<FamilySample>())
@@ -41,17 +41,18 @@
         </select>
     </div>
     <div>
-        <label class="form-label" asp-for="File"></label>
+        <label class="form-label" asp-for="File">Choose File</label>
         <input class="form-control" asp-for="File" type="file" accept=".pdf,.jpg,.jpeg,.png" />
         <span class="field-error" asp-validation-for="File"></span>
     </div>
     <div class="span-2">
-        <label class="form-label" asp-for="Description"></label>
-        <textarea class="form-control" asp-for="Description" rows="3"></textarea>
+        <label class="form-label" asp-for="Description">Description (Optional)</label>
+        <textarea class="form-control" asp-for="Description" rows="3" placeholder="Brief notes or policy number..."></textarea>
         <span class="field-error" asp-validation-for="Description"></span>
     </div>
-    <div class="span-2">
-        <button class="btn btn-primary" type="submit">Check upload</button>
+    <div class="span-2 d-flex justify-content-end gap-3 pt-3 border-top">
+        <a class="btn btn-outline-primary" asp-action="Index">Cancel</a>
+        <button class="btn btn-primary" type="submit">Upload Document</button>
     </div>
 </form>
 
